@@ -20,7 +20,7 @@ const firebaseConfig = {
 export const emailjsConfig = {
   publicKey: "_zhleolBx5BkMd5jd",
   serviceId: "service_7md8q2e",
-  templateId: "template_kjllvka",
+  templateId: "template_zr70ham",
   adminEmail: "timmothygerona@gmail.com"
 };
 
