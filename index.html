@@ -71,14 +71,6 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
       <span>Brgy. Lag-on, Daet, Camarines Norte</span>
     </div>
-
-    <div class="nav-search-box">
-      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-      </svg>
-      <input id="search" type="search" placeholder="Search services, parts…" aria-label="Search catalog" autocomplete="off">
-      <button type="button" id="searchClear" class="search-clear hidden" aria-label="Clear search">✕</button>
-    </div>
   </div>
 
   <nav id="links" class="sidebar-nav">
@@ -139,6 +131,17 @@
 
 <div class="main-wrapper" id="mainWrapper">
 
+<!-- ============ CENTERED TOP SEARCH BAR ============ -->
+<div class="top-search-bar" role="search">
+  <div class="nav-search-box top-search-inner">
+    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+    </svg>
+    <input id="search" type="search" placeholder="Search services, genuine parts, or builds…" aria-label="Search catalog" autocomplete="off">
+    <button type="button" id="searchClear" class="search-clear hidden" aria-label="Clear search">✕</button>
+  </div>
+</div>
+
 <!-- ============ SEARCH RESULTS FLYOUT ============ -->
 <section id="searchResults" class="wrap search-results-wrap hidden" aria-live="polite">
   <div class="section-head compact">
@@ -197,7 +200,7 @@
           <div class="stat-divider"></div>
           <div class="stat-item">
             <span class="stat-number">₱50</span>
-            <span class="stat-label">Bay Reservation</span>
+            <span class="stat-label">Pay Reservation</span>
           </div>
         </div>
       </div>
@@ -411,6 +414,9 @@
                   <div class="dp-field"><span>GCash Mobile:</span> <b class="highlight-val">0918 288 6282</b></div>
                   <div class="dp-field"><span>Reservation Fee:</span> <b class="highlight-val">₱50.00</b></div>
                 </div>
+                <button type="button" class="btn gcash-pay-btn sm" id="quickPayGcashBtn" style="margin-top:0.75rem; width:100%;">
+                  Pay ₱50.00 Reservation via GCash (0918 288 6282)
+                </button>
                 <div class="form-group" style="margin-top:0.6rem;">
                   <label for="gcashRef">GCash Reference Number (9–13 digits) <span class="req">*</span></label>
                   <input id="gcashRef" name="gcashRef" placeholder="e.g. 102938475612" autocomplete="off" inputmode="numeric">
@@ -629,15 +635,7 @@
             </div>
           </div>
 
-          <div class="contact-detail-row">
-            <span class="detail-icon">🌐</span>
-            <div>
-              <strong>Facebook Official:</strong>
-              <p><a href="https://www.facebook.com/RRMotorcyclePartsShop" target="_blank" rel="noopener" class="link-styled">RRMotorcyclePartsShop</a></p>
-            </div>
-          </div>
-        </div>
-
+         
         <form id="contactForm" class="contact-form" novalidate>
           <h3>Send Direct Message</h3>
           <div class="form-group">
@@ -670,16 +668,16 @@
           </div>
           <div class="map-frame">
             <iframe 
-              title="Google Maps Location of R.R. Motorcycle Shop in Lag-on, Daet, Camarines Norte" 
+              title="Google Maps Location of RR MOTORCYCLE PARTS Shop at Brookside Building, San Vicente Rd, Lag-On, Daet, Camarines Norte" 
               loading="lazy" 
               class="map" 
-              src="https://www.google.com/maps?q=Lag-on,+Daet,+Camarines+Norte&output=embed"
+              src="https://www.google.com/maps?q=RR+MOTORCYCLE+PARTS+Shop,+4W8V%2BJ4H,+San+Vicente+Rd,+Lag-On,+Daet,+4600+Camarines+Norte&output=embed"
               allowfullscreen>
             </iframe>
           </div>
           <div class="map-footer-bar">
-            <span class="map-footer-text">G/F Brookside Bldg., San Vicente Road &bull; Near Lag-on Barangay Hall</span>
-            <a href="https://maps.google.com/?q=Lag-on,+Daet,+Camarines+Norte" target="_blank" rel="noopener" class="btn btn-outline sm map-dir-btn">Open in Google Maps</a>
+            <span class="map-footer-text">Brookside Building, Purok 2, San Vicente Rd, Lag-on, Daet</span>
+            <a href="https://www.google.com/maps/search/?api=1&query=14.1166622,122.9424647" target="_blank" rel="noopener" class="btn btn-outline sm map-dir-btn">Open in Google Maps</a>
           </div>
         </div>
       </div>
@@ -694,7 +692,7 @@
     <div class="footer-brand">
       <img src="motoRR.jpg" alt="R.R. Logo" class="footer-logo" width="40" height="40">
       <div>
-        <strong>R.R. Motorcycle Shop &amp; Parts</strong>
+        <strong>RR Motorcycle Shop &amp; Parts</strong>
         <p>Rev Up Your Ride &bull; Lag-on, Daet, Camarines Norte</p>
       </div>
     </div>
