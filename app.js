@@ -563,6 +563,18 @@ function syncDownpaymentMethods() {
 if (payGCashRadio) payGCashRadio.onchange = syncDownpaymentMethods;
 if (payCashRadio) payCashRadio.onchange = syncDownpaymentMethods;
 
+// One-click ₱50.00 GCash payment button
+const quickPayGcashBtn = $("#quickPayGcashBtn");
+if (quickPayGcashBtn) {
+  quickPayGcashBtn.onclick = () => {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText("09182886282").catch(() => {});
+    }
+    toast("GCash 0918 288 6282 copied! Send ₱50.00 and upload your screenshot.");
+    $("#qrModal")?.showModal();
+  };
+}
+
 /* ==========================================================================
    6. DYNAMIC UI RENDERING & IN-WEBSITE VISUAL CMS (NO CODE MODIFICATION NEEDED)
    ========================================================================== */
@@ -636,7 +648,7 @@ const renderCard = (item, kind) => {
           ${
             !isMotor
               ? `<div class="price ${isSoldOut ? "quote-only" : ""}">${peso(item.price)}</div>`
-              : `<span class="card-category">Showcase Spec</span>`
+              : ""
           }
           ${
             isService
@@ -913,51 +925,53 @@ if (bookForm) {
     const out = $("#bookMsg");
     const submitBtn = $("#bookSubmitBtn");
 
+    let customerName, rawPhone, cleanPhone, emailVal, bikeModel, cleanPlate, dateVal;
+    try {
+      const formData = Object.fromEntries(new FormData(bookForm));
+      customerName = (formData.customer || "").trim();
+      rawPhone = (formData.phone || "").trim();
+      cleanPhone = rawPhone.replace(/[\s\-()]/g, "");
+      emailVal = (formData.email || "").trim();
+      bikeModel = (formData.bike || "").trim();
+      cleanPlate = (formData.plate || "").trim().toUpperCase();
+      dateVal = (formData.date || "").trim();
+
+      if (customerName.length < 2) {
+        $("#bookCustomer")?.focus();
+        throw new Error("Please enter your full name.");
+      }
+
+      if (!/^09\d{9}$/.test(cleanPhone)) {
+        $("#bookPhone")?.focus();
+        throw new Error("Please enter a valid 11-digit Philippine mobile number starting with 09 (e.g. 0918 288 6282).");
+      }
+
+      if (!/^[^\s@]+@gmail\.com$/i.test(emailVal)) {
+        $("#bookEmail")?.focus();
+        throw new Error("Please enter a valid @gmail.com email address (e.g. name@gmail.com).");
+      }
+
+      if (!bikeModel) {
+        $("#bookBike")?.focus();
+        throw new Error("Please enter your motorcycle model.");
+      }
+
+      if (!cleanPlate) {
+        $("#bookPlate")?.focus();
+        throw new Error("Please enter your motorcycle Plate Number or MV File No.");
+      }
+
+      const todayStr = new Date().toISOString().split("T")[0];
+      if (!dateVal || dateVal < todayStr) {
+        $("#bookDate")?.focus();
+        throw new Error("Please select today or a future appointment date.");
+      }
+    } catch (valErr) {
+      msg(out, valErr.message, false);
+      return;
+    }
+
     const formData = Object.fromEntries(new FormData(bookForm));
-    const customerName = (formData.customer || "").trim();
-    const rawPhone = (formData.phone || "").trim();
-    const cleanPhone = rawPhone.replace(/[\s\-()]/g, "");
-    const emailVal = (formData.email || "").trim();
-    const bikeModel = (formData.bike || "").trim();
-    const cleanPlate = (formData.plate || "").trim().toUpperCase();
-    const dateVal = (formData.date || "").trim();
-
-    if (customerName.length < 2) {
-      msg(out, "Please enter your full name.", false);
-      $("#bookCustomer")?.focus();
-      return;
-    }
-
-    if (!/^09\d{9}$/.test(cleanPhone)) {
-      msg(out, "Please enter a valid 11-digit Philippine mobile number starting with 09 (e.g. 0918 288 6282).", false);
-      $("#bookPhone")?.focus();
-      return;
-    }
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
-      msg(out, "Please enter a valid email address for your booking confirmation.", false);
-      $("#bookEmail")?.focus();
-      return;
-    }
-
-    if (!bikeModel) {
-      msg(out, "Please enter your motorcycle model.", false);
-      $("#bookBike")?.focus();
-      return;
-    }
-
-    if (!cleanPlate) {
-      msg(out, "Please enter your motorcycle Plate Number or MV File No.", false);
-      $("#bookPlate")?.focus();
-      return;
-    }
-
-    const todayStr = new Date().toISOString().split("T")[0];
-    if (!dateVal || dateVal < todayStr) {
-      msg(out, "Please select today or a future appointment date.", false);
-      $("#bookDate")?.focus();
-      return;
-    }
 
     const pricing = calculateBookingPrice();
     if (pricing.isOwnParts && !(formData.customerPartsList || "").trim()) {
@@ -1130,23 +1144,38 @@ if (contactForm) {
   contactForm.onsubmit = async (e) => {
     e.preventDefault();
     const out = $("#contactMsg");
-    const formData = Object.fromEntries(new FormData(contactForm));
-    const senderName = (formData.name || "").trim();
-    const senderEmail = (formData.email || "").trim();
-    const senderMessage = (formData.message || "").trim();
+    let senderName, senderEmail, rawPhone, cleanPhone, senderMessage;
+    try {
+      const formData = Object.fromEntries(new FormData(contactForm));
+      senderName = (formData.name || "").trim();
+      senderEmail = (formData.email || "").trim();
+      rawPhone = (formData.phone || "").trim();
+      cleanPhone = rawPhone.replace(/[\s\-()]/g, "");
+      senderMessage = (formData.message || "").trim();
 
-    if (!senderName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail) || !senderMessage) {
-      msg(out, "Please enter your name, a valid email address, and your message.", false);
+      if (!senderName) {
+        throw new Error("Please enter your name.");
+      }
+      if (!/^[^\s@]+@gmail\.com$/i.test(senderEmail)) {
+        throw new Error("Please enter a valid @gmail.com email address (e.g. name@gmail.com).");
+      }
+      if (rawPhone && !/^09\d{9}$/.test(cleanPhone)) {
+        throw new Error("Please enter a valid 11-digit Philippine mobile number starting with 09 (e.g. 0918 288 6282).");
+      }
+      if (!senderMessage) {
+        throw new Error("Please enter your message or inquiry.");
+      }
+    } catch (valErr) {
+      msg(out, valErr.message, false);
       return;
     }
 
     try {
-      const msgId = "MSG-" + Date.now();
       const messagePayload = {
-        id: msgId,
+        id: "MSG-" + Date.now(),
         name: senderName,
         email: senderEmail,
-        phone: (formData.phone || "").trim() || "Not provided",
+        phone: rawPhone || "Not provided",
         message: senderMessage,
         read: false,
         replied: false,
@@ -1158,7 +1187,7 @@ if (contactForm) {
 
       if (configured && db) {
         try {
-          await setDoc(doc(db, "messages", msgId), {
+          await setDoc(doc(db, "messages", messagePayload.id), {
             ...messagePayload,
             createdAt: serverTimestamp()
           });
@@ -1368,8 +1397,7 @@ if (trackForm) {
       trackOut.innerHTML = `
         <div class="track-result-card">
           <div class="plate-header-row">
-            <div class="ph-plate" title="Philippine Vehicle Registration">
-              <span class="ph-plate-band">PILIPINAS &bull; REG</span>
+            <div class="ph-plate">
               <span class="ph-plate-number">${esc(bookingData.plate || "NO PLATE")}</span>
             </div>
             <div class="booking-ref-badge">
@@ -1546,35 +1574,25 @@ function renderAdminKpis() {
   const sideStats = $("#adminSidebarStats");
   const bookings = cache.bookings || [];
 
-  // Completed Revenue
-  const completedJobs = bookings.filter((b) => b.status === "Completed");
-  const totalRevenue = completedJobs.reduce((sum, b) => sum + (Number(b.grossTotal) || 0), 0);
   const pendingCount = bookings.filter((b) => (b.status || "Pending") === "Pending").length;
-  const inServiceCount = bookings.filter((b) => b.status === "In-Service").length;
-  const totalParts = (cache.parts || []).length;
-  const inStockParts = (cache.parts || []).filter((p) => p.stock === "In Stock").length;
+  const unreadCount = (cache.messages || []).filter((m) => !m.read).length;
 
   if (kpiRow) {
     kpiRow.innerHTML = `
-      <div class="admin-kpi-card" style="--kpi-accent: var(--gold);">
-        <div class="admin-kpi-value">${peso(totalRevenue)}</div>
-        <div class="admin-kpi-label">Completed Service Revenue</div>
-        <div class="admin-kpi-sub">${completedJobs.length} Released Units</div>
-      </div>
       <div class="admin-kpi-card" style="--kpi-accent: var(--danger);">
         <div class="admin-kpi-value">${pendingCount}</div>
         <div class="admin-kpi-label">Pending Bay Approvals</div>
         <div class="admin-kpi-sub">Awaiting Verification</div>
       </div>
-      <div class="admin-kpi-card" style="--kpi-accent: var(--teal);">
-        <div class="admin-kpi-value">${inServiceCount}</div>
-        <div class="admin-kpi-label">Active Bay Jobs</div>
-        <div class="admin-kpi-sub">Mechanics On Lift</div>
+      <div class="admin-kpi-card" style="--kpi-accent: var(--gold);">
+        <div class="admin-kpi-value">${bookings.length}</div>
+        <div class="admin-kpi-label">Total Bookings</div>
+        <div class="admin-kpi-sub">All Recorded Slots</div>
       </div>
       <div class="admin-kpi-card" style="--kpi-accent: var(--info);">
-        <div class="admin-kpi-value">${inStockParts} / ${totalParts}</div>
-        <div class="admin-kpi-label">Inventory Health</div>
-        <div class="admin-kpi-sub">${totalParts ? Math.round((inStockParts / totalParts) * 100) : 0}% Active In Stock</div>
+        <div class="admin-kpi-value">${unreadCount}</div>
+        <div class="admin-kpi-label">Unread Inquiries</div>
+        <div class="admin-kpi-sub">Customer Messages</div>
       </div>
     `;
   }
