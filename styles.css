@@ -6,6 +6,7 @@
 
 /* ---------- 1. CSS CUSTOM PROPERTIES (THEME TOKENS) ---------- */
 :root {
+  color-scheme: dark;
   /* Brand Accents */
   --red: #D32F2F;
   --red-hover: #B71C1C;
@@ -13,9 +14,11 @@
   --red-glow: rgba(211, 47, 47, 0.35);
   --red-subtle: rgba(211, 47, 47, 0.12);
 
-  --gold: #FF5500;
-  --gold-deep: #E63D00;
-  --gold-hover: #FF4406;
+  --gold: #ef850ded; /* babaguhin */
+  --gold-deep: #eb7805;
+  --gold-hover: #ff7206;
+  --gold-on: #101114; /* LAURENCE */
+  --gold-text: #ef850ded; /* LAURENCE */
   --gold-glow: rgba(255, 215, 0, 0.32);
   --gold-subtle: rgba(255, 215, 0, 0.12);
 
@@ -25,7 +28,10 @@
   --warning: #FFA000;
   --info: #0288D1;
   --danger: #D32F2F;
+  --danger-text: #FF5252; /* LAURENCE */
+  --success-text: #4CAF50; /* LAURENCE */
   --teal: #26A69A;
+  --teal-text: #26A69A; /* LAURENCE */
 
   /* Typography */
   --font-h: "Barlow Condensed", -apple-system, BlinkMacSystemFont, "Impact", sans-serif;
@@ -61,12 +67,14 @@
 }
 
 /* LIGHT THEME OVERRIDES */
+
 [data-theme="light"] {
   --bg: #d9dade;
   --surface: #d9dade;
   --surface2: #c7cbd1;
   --surface-deep: #DDE2EB;
-  --surface-glass: rgba(244, 245, 248, 0.94);
+  --surface-glass: rgba(244, 245, 248, 0.94); 
+
   --text: #14161B;
   --text-pure: #000000;
   --muted: #586071;
@@ -393,6 +401,39 @@ button, input, select, textarea { font: inherit; color: inherit; }
   height: 14px;
   color: var(--red-light);
   flex-shrink: 0;
+}
+
+/* Centered Top Search Bar */
+.top-search-bar {
+  position: sticky;
+  top: 0;
+  z-index: 97;
+  background-color: var(--surface-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  padding: 0.75rem 4.5rem 0.75rem 1.5rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.top-search-inner {
+  width: 100%;
+  max-width: 540px;
+  margin-top: 0 !important;
+}
+
+.gcash-pay-btn {
+  background-color: #007DFE;
+  color: #FFFFFF;
+  border: 1px solid #0066CC;
+  font-weight: 700;
+}
+
+.gcash-pay-btn:hover {
+  background-color: #0066CC;
+  color: #FFFFFF;
 }
 
 /* Sidebar Search Input */
