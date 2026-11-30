@@ -563,15 +563,32 @@ function syncDownpaymentMethods() {
 if (payGCashRadio) payGCashRadio.onchange = syncDownpaymentMethods;
 if (payCashRadio) payCashRadio.onchange = syncDownpaymentMethods;
 
-// One-click ₱50.00 GCash payment button
+// One-click ₱50.00 GCash payment button (Smart Mobile App Deep-Link + Desktop QR Fallback)
 const quickPayGcashBtn = $("#quickPayGcashBtn");
 if (quickPayGcashBtn) {
   quickPayGcashBtn.onclick = () => {
     if (navigator.clipboard) {
       navigator.clipboard.writeText("09182886282").catch(() => {});
     }
-    toast("GCash 0918 288 6282 copied! Send ₱50.00 and upload your screenshot.");
-    $("#qrModal")?.showModal();
+
+    const ua = navigator.userAgent || "";
+    const isAndroid = /Android/i.test(ua);
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+    if (isAndroid || isIOS) {
+      toast("GCash 0918 288 6282 copied! Launching GCash app for MPIN login...");
+      window.location.href = isAndroid
+        ? "intent://#Intent;scheme=gcash;package=com.globe.gcash.android;end"
+        : "gcash://";
+      setTimeout(() => {
+        if (!document.hidden) {
+          $("#qrModal")?.showModal();
+        }
+      }, 1600);
+    } else {
+      toast("GCash 0918 288 6282 copied! Scan the QR code with your GCash app to pay ₱50.00.");
+      $("#qrModal")?.showModal();
+    }
   };
 }
 
@@ -1398,7 +1415,8 @@ if (trackForm) {
         <div class="track-result-card">
           <div class="plate-header-row">
             <div class="ph-plate">
-              <span class="ph-plate-number">${esc(bookingData.plate || "NO PLATE")}</span>
+              <span class="ph-plate-label">Plate / MV No.:</span>
+              <span class="ph-plate-number">${esc(bookingData.plate || "N/A")}</span>
             </div>
             <div class="booking-ref-badge">
               ID: ${esc(bookingData.bookingId || "RR-SAMPLE")}
@@ -1515,8 +1533,23 @@ if (trackForm) {
                 </div>`
               : ""
           }
+
+          ${
+            currentStatus === "Completed"
+              ? `<div style="margin-top: 1.25rem;">
+                  <button type="button" class="btn btn-primary full-btn" id="trackViewReceiptBtn">
+                    View &amp; Print Official Receipt
+                  </button>
+                </div>`
+              : ""
+          }
         </div>
       `;
+
+      const receiptBtn = $("#trackViewReceiptBtn");
+      if (receiptBtn) {
+        receiptBtn.onclick = () => openOfficialReceiptModal(bookingData);
+      }
 
     } catch (err) {
       console.error(err);
@@ -1739,66 +1772,11 @@ function renderAnalyticsPanel() {
     </div>
 
     <div class="analytics-grid">
-      <!-- 1. Revenue & Sales Breakdown (Labor vs Parts vs Fitment) -->
-      <div class="analytics-card">
+      <!-- Parts Inventory Stock Level Status Table -->
+      <div class="analytics-card" style="grid-column: 1 / -1;">
         <div class="analytics-card-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-          Revenue &amp; Sales Breakdown
-        </div>
-        <div class="revenue-bar-row">
-          <span class="revenue-bar-label">Labor Services</span>
-          <div class="revenue-bar-track">
-            <div class="revenue-bar-fill labor" style="width: ${Math.round((laborRevenue / maxRevCategory) * 100)}%;"></div>
-          </div>
-          <span class="revenue-bar-val">${peso(laborRevenue)}</span>
-        </div>
-        <div class="revenue-bar-row">
-          <span class="revenue-bar-label">Parts &amp; Consumables</span>
-          <div class="revenue-bar-track">
-            <div class="revenue-bar-fill parts" style="width: ${Math.round((partsRevenue / maxRevCategory) * 100)}%;"></div>
-          </div>
-          <span class="revenue-bar-val">${peso(partsRevenue)}</span>
-        </div>
-        <div class="revenue-bar-row">
-          <span class="revenue-bar-label">Fitment &amp; Handling</span>
-          <div class="revenue-bar-track">
-            <div class="revenue-bar-fill markup" style="width: ${Math.round((fitmentRevenue / maxRevCategory) * 100)}%;"></div>
-          </div>
-          <span class="revenue-bar-val">${peso(fitmentRevenue)}</span>
-        </div>
-        <div style="border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 0.85rem; display: flex; justify-content: space-between; align-items: center;">
-          <strong style="color: var(--muted); font-size: 0.85rem; text-transform: uppercase;">Total Gross Realized</strong>
-          <strong style="font-family: var(--font-mono); font-size: 1.35rem; color: var(--gold);">${peso(grossCompleted)}</strong>
-        </div>
-      </div>
-
-      <!-- 2. Booking Status Distribution -->
-      <div class="analytics-card">
-        <div class="analytics-card-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          Booking Status Distribution (${bookings.length} Total)
-        </div>
-        <div class="status-dist-row">
-          ${Object.entries(statusCounts).map(([statusName, count]) => {
-            const pct = Math.round((count / maxStatusCount) * 100);
-            return `
-              <div class="status-dist-item">
-                <span class="status-dist-label">${esc(statusName)}</span>
-                <div class="status-dist-bar">
-                  <div class="status-dist-fill ${statusClassMap[statusName] || ''}" style="width: ${pct}%;"></div>
-                </div>
-                <span class="status-dist-count">${count}</span>
-              </div>
-            `;
-          }).join("")}
-        </div>
-      </div>
-
-      <!-- 3. Parts Inventory Health Metrics Table -->
-      <div class="analytics-card">
-        <div class="analytics-card-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-          Inventory Stock Level Health
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2.83 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          Inventory Stock Level Status
         </div>
         <table class="inventory-health-table">
           <thead>
@@ -1943,15 +1921,57 @@ if (loginForm) {
           updateAdminState();
           loginModal?.close();
           showAdminScreen("analytics");
-          toast("Admin privileges unlocked — Welcome to Shop Management!");
+          toast("Signed in to Admin Portal.");
           return;
         }
       }
       loginModal?.close();
       showAdminScreen("analytics");
-      toast("Admin authentication successful!");
+      toast("Signed in to Admin Portal.");
     } catch (err) {
       msg(out, "Authentication failed: " + err.message, false);
+    }
+  };
+}
+
+if (forgotBtn) {
+  forgotBtn.onclick = async () => {
+    const out = $("#loginMsg");
+    const emailInput = $("#adminEmail");
+    const email = (emailInput?.value || "").trim();
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      msg(out, "Please enter a valid admin email address first, then click 'Forgot your password?'.", false);
+      emailInput?.focus();
+      return;
+    }
+
+    if (!configured || !auth) {
+      msg(out, "Password reset requires an active Firebase connection.", false);
+      return;
+    }
+
+    const origText = forgotBtn.textContent;
+    forgotBtn.disabled = true;
+    forgotBtn.textContent = "Sending reset link...";
+
+    try {
+      await sendPasswordResetEmail(auth, email);
+      msg(out, `✓ Password reset email sent to ${email}. Please check your Inbox and Spam folder.`, true);
+      toast(`Password reset link sent to ${email}`);
+    } catch (err) {
+      let friendly = "Could not send password reset email: " + err.message;
+      if (err.code === "auth/user-not-found") {
+        friendly = "No admin account found with that email address.";
+      } else if (err.code === "auth/invalid-email") {
+        friendly = "Please enter a valid email address.";
+      } else if (err.code === "auth/too-many-requests") {
+        friendly = "Too many reset attempts. Please wait a few minutes before trying again.";
+      }
+      msg(out, friendly, false);
+    } finally {
+      forgotBtn.disabled = false;
+      forgotBtn.textContent = origText;
     }
   };
 }
@@ -2069,6 +2089,7 @@ function renderAdminBookingsView() {
                     ${isReady ? `<button type="button" class="btn-complete" data-quick-st="${esc(b.id || b.bookingId)}" data-target="Completed">✓ Complete &amp; Release</button>` : ""}
                     ${b.paymentProofPhoto ? `<button type="button" class="btn-receipt-action" data-view-payproof="${esc(b.id || b.bookingId)}">💳 Pay Proof</button>` : ""}
                     <button type="button" class="btn-receipt-action" data-attach-proof="${esc(b.id || b.bookingId)}">📷 Work Proof</button>
+                    ${currentStatus === "Completed" ? `<button type="button" class="btn-receipt-action" data-view-receipt="${esc(b.id || b.bookingId)}">🖨️ Receipt</button>` : ""}
                   </div>
                   <select data-st-change="${esc(b.id || b.bookingId)}" class="st" style="width:100%; font-size:0.82rem; padding:0.25rem 0.5rem;">
                     ${STATUSES.map((s) => `<option value="${s}" ${s === currentStatus ? "selected" : ""}>${s}</option>`).join("")}
@@ -2125,6 +2146,15 @@ function renderAdminBookingsView() {
     };
   });
 
+  // Completed booking receipt trigger
+  $$("[data-view-receipt]", body).forEach((btn) => {
+    btn.onclick = () => {
+      const bId = btn.dataset.viewReceipt;
+      const found = cache.bookings.find((b) => (b.id || b.bookingId) === bId);
+      if (found) openOfficialReceiptModal(found);
+    };
+  });
+
   // Refresh
   const refreshBtn = $("#refreshBookingsBtn");
   if (refreshBtn) {
@@ -2153,9 +2183,96 @@ async function updateBookingStatus(bId, newStatus) {
     } catch (_) {}
   }
 
-  toast(`Booking status updated to "${newStatus}"!`);
+  if (newStatus === "Completed" && found) {
+    sendCompletedReceiptEmail(found);
+  }
+
+  toast(`Booking status updated to "${newStatus}".`);
   updateAdminState();
   renderAdminBookingsView();
+}
+
+function openOfficialReceiptModal(b) {
+  const modal = $("#receiptModal");
+  if (!modal || !b) return;
+
+  const orNum = "OR-" + (b.bookingId ? b.bookingId.replace("RR-", "2026-") : "2026-0001");
+  const orDate = b.date ? new Intl.DateTimeFormat("en-PH", { dateStyle: "medium" }).format(new Date(b.date)) : new Date().toLocaleDateString("en-PH");
+
+  $("#recOrNum").textContent = orNum;
+  $("#recDate").textContent = orDate;
+  $("#recCustomerName").textContent = b.customer || "Customer";
+  $("#recCustomerContact").textContent = `${b.phone || ""} • ${b.email || ""}`;
+  $("#recBikeModel").textContent = b.bike || "Motorcycle";
+  $("#recPlateNumber").textContent = b.plate || "N/A";
+  $("#recBookingId").textContent = b.bookingId || b.id || "RR-0000";
+  $("#recPaymentMethod").textContent = `${b.downpaymentMethod || "GCash"}${b.downpaymentRef ? ` (Ref: ${b.downpaymentRef})` : ""}`;
+
+  const baseLabor = Number(b.baseLabor || 650);
+  const partsCost = Number(b.partsCost || 0);
+  const fitmentFee = Number(b.fitmentFee !== undefined ? b.fitmentFee : (b.markup || 0));
+  const grossTotal = Number(b.grossTotal || (baseLabor + partsCost + fitmentFee));
+  const downpayment = Number(b.downpayment || 50);
+  const remainingBalance = Number(b.remainingBalance !== undefined ? b.remainingBalance : (grossTotal - downpayment));
+
+  $("#recItemsBody").innerHTML = `
+    <tr>
+      <td><b>${esc(b.service || "Workshop Service")}</b></td>
+      <td style="text-align:center;">Labor</td>
+      <td class="text-right">${peso(baseLabor)}</td>
+    </tr>
+    ${
+      b.ownParts === "yes"
+        ? `<tr><td>Customer-Supplied Parts (${esc(b.customerPartsList || "Own parts")})</td><td style="text-align:center;">Parts</td><td class="text-right">₱0.00</td></tr>`
+        : partsCost > 0
+        ? `<tr><td>Shop-Supplied Parts &amp; Consumables</td><td style="text-align:center;">Parts</td><td class="text-right">${peso(partsCost)}</td></tr>`
+        : ""
+    }
+    ${
+      fitmentFee > 0
+        ? `<tr><td>Customer Parts Fitment Fee</td><td style="text-align:center;">Fee</td><td class="text-right">${peso(fitmentFee)}</td></tr>`
+        : ""
+    }
+  `;
+
+  $("#recBaseLabor").textContent = peso(baseLabor);
+  $("#recPartsSubtotal").textContent = peso(partsCost);
+  $("#recFitmentAmount").textContent = fitmentFee > 0 ? peso(fitmentFee) : "₱0.00 (Free)";
+  $("#recGrossTotal").textContent = peso(grossTotal);
+  $("#recDownpaymentDeducted").textContent = "-" + peso(downpayment);
+  $("#recRemainingBalance").textContent = peso(remainingBalance);
+
+  modal.showModal();
+}
+
+$("#printReceiptBtn")?.addEventListener("click", () => window.print());
+
+function sendCompletedReceiptEmail(b) {
+  if (!window.emailjs || !emailjsConfig.publicKey || emailjsConfig.publicKey.startsWith("PASTE")) return;
+  const orNum = "OR-" + (b.bookingId ? b.bookingId.replace("RR-", "2026-") : "2026-0001");
+  const baseLabor = Number(b.baseLabor || 650);
+  const partsCost = Number(b.partsCost || 0);
+  const fitmentFee = Number(b.fitmentFee !== undefined ? b.fitmentFee : (b.markup || 0));
+  const grossTotal = Number(b.grossTotal || (baseLabor + partsCost + fitmentFee));
+  const downpayment = Number(b.downpayment || 50);
+  const remainingBalance = Number(b.remainingBalance !== undefined ? b.remainingBalance : (grossTotal - downpayment));
+
+  try {
+    emailjs.init({ publicKey: emailjsConfig.publicKey });
+    emailjs.send(emailjsConfig.serviceId, emailjsConfig.templateId, {
+      to_email: emailjsConfig.adminEmail,
+      booking_id: `${orNum} (${b.bookingId || b.id})`,
+      customer: b.customer || "Customer",
+      phone: b.phone || "N/A",
+      email: b.email || emailjsConfig.adminEmail,
+      bike: b.bike || "Motorcycle",
+      plate: b.plate || "N/A",
+      service: `COMPLETED RECEIPT — ${b.service || "Workshop Service"}`,
+      date: b.date || new Date().toLocaleDateString("en-PH"),
+      payment: `${b.downpaymentMethod || "GCash"} (Ref: ${b.downpaymentRef || "N/A"})`,
+      notes: `OFFICIAL RECEIPT (${orNum})\nLabor: ${peso(baseLabor)} | Parts: ${peso(partsCost)} | Fitment: ${peso(fitmentFee)}\nGross Total: ${peso(grossTotal)} | Less Deposit: -${peso(downpayment)}\nFinal Balance: ${peso(remainingBalance)}\nRemarks: ${b.notes || "Completed"}`
+    }).catch((err) => console.warn("Receipt EmailJS skipped:", err));
+  } catch (_) {}
 }
 
 // Proof photo upload modal handler
@@ -2627,7 +2744,39 @@ function openCmsModal(kind, item) {
   modal.showModal();
 }
 
-// CMS Form Submission Handler (Save/Edit Item)
+// Compress uploaded catalog/parts/service image so it safely fits in BOTH localStorage and Firestore (< 1MB limit)
+function compressCatalogImage(file, maxDim = 900, quality = 0.78) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onerror = () => resolve("");
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onerror = () => resolve(typeof ev.target.result === "string" ? ev.target.result : "");
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width >= height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// CMS Form Submission Handler (Save/Edit Item — Local + Firestore DB Sync)
 const itemForm = $("#itemForm");
 if (itemForm) {
   itemForm.onsubmit = async (e) => {
@@ -2645,15 +2794,12 @@ if (itemForm) {
     const turnaround = $("#itemInputTurnaround")?.value.trim() || (kind === "services" ? "Same Day (~2–3 hours)" : "");
     let imageUrl = $("#itemInputImg").value.trim();
 
-    // Check file upload
+    // Check file upload & compress for reliable localStorage + Firestore storage
     const file = $("#itemFileField")?.files[0];
     if (file) {
       try {
-        imageUrl = await new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.readAsDataURL(file);
-        });
+        const compressed = await compressCatalogImage(file);
+        if (compressed) imageUrl = compressed;
       } catch (_) {}
     }
 
@@ -2673,6 +2819,8 @@ if (itemForm) {
     }
 
     try {
+      let syncedToDb = false;
+
       if (currentlyEditingItem) {
         // Edit existing
         const itemId = currentlyEditingItem.id;
@@ -2681,10 +2829,18 @@ if (itemForm) {
 
         if (configured && db) {
           try {
-            await withTimeout(updateDoc(doc(db, kind, itemId), payload), 3500);
-          } catch (_) {}
+            await withTimeout(setDoc(doc(db, kind, itemId), {
+              ...payload,
+              updatedAt: serverTimestamp()
+            }, { merge: true }), 5000);
+            syncedToDb = true;
+          } catch (dbErr) {
+            console.warn("Firestore item sync warning:", dbErr);
+          }
         }
-        toast(`✓ ${title} updated successfully!`);
+        toast(syncedToDb
+          ? `✓ ${title} updated & synced to database!`
+          : `✓ ${title} updated locally (DB offline).`);
       } else {
         // Add new
         const newId = kind.slice(0, 1) + "_" + Date.now();
@@ -2696,10 +2852,15 @@ if (itemForm) {
             await withTimeout(setDoc(doc(db, kind, newId), {
               ...payload,
               createdAt: serverTimestamp()
-            }), 3500);
-          } catch (_) {}
+            }), 5000);
+            syncedToDb = true;
+          } catch (dbErr) {
+            console.warn("Firestore item sync warning:", dbErr);
+          }
         }
-        toast(`✓ New ${kind.slice(0, -1)} published to website!`);
+        toast(syncedToDb
+          ? `✓ New ${kind.slice(0, -1)} published & synced to database!`
+          : `✓ New ${kind.slice(0, -1)} saved locally (DB offline).`);
       }
 
       // Persist to local cache and re-render
