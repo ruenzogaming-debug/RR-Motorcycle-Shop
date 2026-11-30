@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RR Motorcycle Shop and Parts </title>
   <meta name="description" content="Certified ECU remaps, dyno runs, tune-ups, genuine motorcycle parts, and advanced reservation tracking in Brgy. Lag-on, Daet, Camarines Norte.">
-  <meta name="theme-color" content="#101114">
+  <meta name="theme-color" content="#242528">
   <link rel="icon" type="image/jpeg" href="motoRR.jpg">
   
   <!-- Fonts -->
@@ -25,9 +25,8 @@
 <div id="adminCmsBar" class="admin-cms-bar hidden" role="region" aria-label="Admin Live CMS Controls">
   <div class="wrap admin-cms-inner">
     <div class="admin-cms-status">
-      <span class="status-dot-solid" aria-hidden="true"></span>
       <strong>Admin CMS Mode Active</strong>
-      <span class="cms-role-tag">Shop Editor &amp; Analytics</span>
+      <span class="cms-role-tag">Shop Editor</span>
     </div>
     <div class="admin-cms-quick-actions">
       <button type="button" class="btn btn-gold sm" id="quickAddServiceBtn">+ New Service</button>
@@ -137,7 +136,7 @@
     <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
     </svg>
-    <input id="search" type="search" placeholder="Search services, genuine parts, or builds…" aria-label="Search catalog" autocomplete="off">
+    <input id="search" type="text" placeholder="Search services, genuine parts, or builds…" aria-label="Search catalog" autocomplete="off">
     <button type="button" id="searchClear" class="search-clear hidden" aria-label="Clear search">✕</button>
   </div>
 </div>
@@ -157,8 +156,6 @@
 <main>
   <!-- ============ HERO ============ -->
   <section id="home" class="hero">
-    <!-- FULL-COVER HERO BACKGROUND TEMPLATE: To change photo or opacity, edit --hero-bg-image and --hero-bg-opacity in styles.css (:root) -->
-    <div class="hero-bg-image" aria-hidden="true"></div>
     <div class="wrap hero-in">
       <div class="hero-content">
         <div class="badge-pill">
@@ -582,8 +579,7 @@
         </div>
 
         <button class="btn btn-outline sm" data-open="qrModal">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-          Enlarge GCash QR &amp; Details
+          View GCash QR &amp; Account Details
         </button>
       </article>
 
@@ -677,7 +673,6 @@
           </div>
           <div class="map-footer-bar">
             <span class="map-footer-text">Brookside Building, Purok 2, San Vicente Rd, Lag-on, Daet</span>
-            <a href="https://www.google.com/maps/search/?api=1&query=14.1166622,122.9424647" target="_blank" rel="noopener" class="btn btn-outline sm map-dir-btn">Open in Google Maps</a>
           </div>
         </div>
       </div>
@@ -865,11 +860,7 @@
         <span class="admin-brand-sub">Shop Operations &amp; Booking Management &bull; Daet Branch</span>
       </div>
     </div>
-    <div class="admin-topbar-status">
-      <span class="status-dot-solid" aria-hidden="true"></span>
-      <span id="adminLoggedInEmail" class="admin-email-label">Authenticated Administrator</span>
-      <span class="admin-role-badge">Daet Shop Manager</span>
-    </div>
+    
     <div class="admin-topbar-actions">
       <button type="button" class="btn btn-outline sm" id="adminBackToSiteBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon" style="width:14px;height:14px;" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
@@ -1057,6 +1048,98 @@
         <button type="button" class="btn btn-primary sm" id="verifyPayProofBtn">✓ Mark Deposit Verified</button>
         <button type="button" class="btn btn-outline sm" id="flagPayProofBtn" style="border-color:var(--danger); color:var(--danger);">✕ Flag as Invalid</button>
         <button type="button" class="btn btn-outline sm" data-close style="margin-left:auto;">Close</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- 9. OFFICIAL SERVICE RECEIPT MODAL (Completed Bookings Only) -->
+<dialog id="receiptModal" class="modal modal-lg">
+  <div class="modal-dialog">
+    <div class="modal-header no-print">
+      <h3>Official Service Receipt</h3>
+      <div style="display:flex; gap:0.5rem; align-items:center;">
+        <button type="button" class="btn btn-primary sm" id="printReceiptBtn">Print / Save PDF</button>
+        <button type="button" class="modal-close" data-close aria-label="Close modal">&times;</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div id="printableReceipt" class="official-receipt-sheet">
+        <div class="receipt-head">
+          <div class="receipt-logo-wrap">
+            <img src="motoRR.jpg" alt="R.R. Logo" class="receipt-brand-logo" width="56" height="56">
+            <div>
+              <h2 class="receipt-brand-name">R.R. MOTORCYCLE SHOP &amp; PARTS</h2>
+              <p class="receipt-contact-loc">Brookside Bldg., San Vicente Rd, Brgy. Lag-on, Daet, Camarines Norte &bull; 0918 288 6282</p>
+            </div>
+          </div>
+          <div class="receipt-or-box">
+            <span class="or-title">OFFICIAL SERVICE RECEIPT</span>
+            <div class="or-num-row">OR NO: <b id="recOrNum">OR-2026-0001</b></div>
+            <div class="or-date-row">DATE: <span id="recDate">Nov 30, 2026</span></div>
+          </div>
+        </div>
+
+        <div class="receipt-divider-thick"></div>
+
+        <div class="receipt-meta-grid">
+          <div class="rec-meta-block">
+            <span class="rec-label">CUSTOMER:</span>
+            <strong id="recCustomerName">Customer Name</strong>
+            <div id="recCustomerContact">0918 288 6282 &bull; email@gmail.com</div>
+          </div>
+          <div class="rec-meta-block">
+            <span class="rec-label">MOTORCYCLE:</span>
+            <strong id="recBikeModel">Motorcycle Model</strong>
+            <div>Plate / MV No: <b id="recPlateNumber">P54081</b></div>
+          </div>
+          <div class="rec-meta-block">
+            <span class="rec-label">BOOKING ID:</span>
+            <strong id="recBookingId">RR-DEMO01</strong>
+            <div>Payment: <span id="recPaymentMethod">GCash</span></div>
+          </div>
+        </div>
+
+        <table class="receipt-table">
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th style="text-align:center;">Type</th>
+              <th class="text-right">Amount</th>
+            </tr>
+          </thead>
+          <tbody id="recItemsBody"></tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2" class="text-right">Base Service Labor:</td>
+              <td class="text-right" id="recBaseLabor">₱0.00</td>
+            </tr>
+            <tr>
+              <td colspan="2" class="text-right">Parts &amp; Consumables:</td>
+              <td class="text-right" id="recPartsSubtotal">₱0.00</td>
+            </tr>
+            <tr>
+              <td colspan="2" class="text-right" id="recFitmentLabel">Fitment / Handling Fee:</td>
+              <td class="text-right" id="recFitmentAmount">₱0.00</td>
+            </tr>
+            <tr class="rec-row-gross">
+              <td colspan="2" class="text-right"><strong>Gross Total:</strong></td>
+              <td class="text-right"><strong id="recGrossTotal">₱0.00</strong></td>
+            </tr>
+            <tr class="rec-row-dp">
+              <td colspan="2" class="text-right">Less: Reservation Deposit:</td>
+              <td class="text-right" id="recDownpaymentDeducted">-₱50.00</td>
+            </tr>
+            <tr class="rec-row-balance">
+              <td colspan="2" class="text-right"><strong>FINAL BALANCE DUE:</strong></td>
+              <td class="text-right"><strong class="balance-text" id="recRemainingBalance">₱0.00</strong></td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <div class="receipt-footer-terms">
+          <p><b>7-Day Workmanship Warranty:</b> Covered for 7 days from completion date. Thank you for trusting R.R. Motorcycle Shop &amp; Parts!</p>
+        </div>
       </div>
     </div>
   </div>
