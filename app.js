@@ -269,24 +269,18 @@ const DEFAULT_MOTORS = [
   { id: "m3", title: "Honda Tmx 155 Scrambler Build", category: "Manual", description: "A high-torque utility motorcycle custom rebuilt for classic aesthetic and bulletproof reliability.", image: "tmxko.jpg" }
 ];
 
-const DEFAULT_ACCOMPLISHMENTS = [
-  { id: "a1", title: "Dyno Run & ECU Calibration (Honda Click 150i)", category: "Dyno Tuning", description: "Eliminated mid-range throttle flat spots and extracted +2.1 WHP over factory tune with crisp roll-on response.", before: "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=800&q=80", after: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80" },
-  { id: "a2", title: "Complete CVT Restoration & Degreasing", category: "Engine & CVT", description: "Restored worn pulleys, ultrasonic cleaned carbon soot, replaced sliders, and installed brand new drive belt.", before: "https://images.unsplash.com/photo-1486006920555-c77dce18193b?auto=format&fit=crop&w=800&q=80", after: "https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=800&q=80" }
-];
-
 // In-Memory & LocalStorage Cache
 const cache = {
   services: [],
   motors: [],
   parts: [],
-  accomplishments: [],
   bookings: [],
   messages: []
 };
 
 // Check and load data from Firestore or local storage
 async function loadAll() {
-  const collections = ["services", "motors", "parts", "accomplishments"];
+  const collections = ["services", "motors", "parts"];
   
   for (const coll of collections) {
     let loaded = false;
@@ -314,7 +308,6 @@ async function loadAll() {
       if (coll === "services") cache[coll] = DEFAULT_SERVICES;
       if (coll === "parts") cache[coll] = DEFAULT_PARTS;
       if (coll === "motors") cache[coll] = DEFAULT_MOTORS;
-      if (coll === "accomplishments") cache[coll] = DEFAULT_ACCOMPLISHMENTS;
       localStorage.setItem(`rr_${coll}`, JSON.stringify(cache[coll]));
     }
   }
@@ -690,7 +683,6 @@ let activePartFilter = "all";
 function renderAll() {
   renderServices();
   renderCatalog();
-  renderWork();
 }
 
 function renderServices() {
@@ -763,62 +755,6 @@ if (partFilterPills) {
     $$(".pill-btn", partFilterPills).forEach((b) => b.classList.toggle("active", b === btn));
     activePartFilter = btn.dataset.partFilter;
     renderCatalog();
-  });
-}
-
-function renderWork() {
-  const container = $("#workGrid");
-  if (!container) return;
-
-  const list = cache.accomplishments || [];
-  if (!list.length) {
-    container.innerHTML = `<p class="sub">Dyno runs and engine rebuilds will appear here.</p>`;
-    return;
-  }
-
-  container.innerHTML = list
-    .map((item) => {
-      if (item.before && item.after) {
-        return `
-          <article class="card">
-            ${
-              isAdmin
-                ? `<div class="card-admin-overlay">
-                    <button type="button" class="card-cms-btn" data-cms-edit="${esc(item.id)}" data-cms-kind="accomplishments">✏️ Edit</button>
-                    <button type="button" class="card-cms-btn del" data-cms-del="${esc(item.id)}" data-cms-kind="accomplishments">🗑️</button>
-                  </div>`
-                : ""
-            }
-            <div class="ba-box" style="--p: 50%;">
-              <img src="${esc(item.after)}" alt="After work was performed" loading="lazy">
-              <img class="top" src="${esc(item.before)}" alt="Before work was performed" loading="lazy">
-              <div class="ba-divider">
-                <div class="ba-handle" aria-hidden="true">&#9664;&#9654;</div>
-              </div>
-              <input type="range" min="0" max="100" value="50" aria-label="Compare before and after condition">
-              <span class="ba-tag before">BEFORE</span>
-              <span class="ba-tag after">AFTER</span>
-            </div>
-            <div class="card-body">
-              <div class="card-meta-row">
-                <span class="card-category">${esc(item.category || "Accomplishment")}</span>
-              </div>
-              <h3 class="card-title">${esc(item.title)}</h3>
-              <p class="card-desc">${esc(item.description)}</p>
-            </div>
-          </article>
-        `;
-      } else {
-        return renderCard(item, "accomplishments");
-      }
-    })
-    .join("");
-
-  $$(".ba-box").forEach((box) => {
-    const range = $("input[type='range']", box);
-    if (!range) return;
-    const updateSlider = (val) => box.style.setProperty("--p", val + "%");
-    range.addEventListener("input", () => updateSlider(range.value));
   });
 }
 
@@ -1996,7 +1932,6 @@ $("#quickAddServiceBtn")?.addEventListener("click", () => openCmsModal("services
 $("#quickAddPartBtn")?.addEventListener("click", () => openCmsModal("parts", null));
 $("#cmsAddServiceHeadBtn")?.addEventListener("click", () => openCmsModal("services", null));
 $("#cmsAddCatalogHeadBtn")?.addEventListener("click", () => openCmsModal("parts", null));
-$("#cmsAddAccomplishBtn")?.addEventListener("click", () => openCmsModal("accomplishments", null));
 
 $("#openAdminAnalyticsBtn")?.addEventListener("click", () => {
   showAdminScreen("analytics");
@@ -2477,8 +2412,7 @@ function renderAdminCmsManagerView() {
       <div class="tabs" id="adminCmsTabs">
         <button class="tab-btn ${activeCmsTab === "services" ? "on" : ""}" data-c="services">Services</button>
         <button class="tab-btn ${activeCmsTab === "parts" ? "on" : ""}" data-c="parts">Parts &amp; Accessories</button>
-        <button class="tab-btn ${activeCmsTab === "motors" ? "on" : ""}" data-c="motors">Showcase Bikes</button>
-        <button class="tab-btn ${activeCmsTab === "accomplishments" ? "on" : ""}" data-c="accomplishments">Accomplishments</button>
+        <button class="tab-btn ${activeCmsTab === "motors" ? "on" : ""}" data-c="motors">Showcase Bikes &amp; Work</button>
       </div>
       <button type="button" class="btn btn-primary sm" id="cmsAddNewBtn">+ Add New ${activeCmsTab.slice(0, -1)}</button>
     </div>
@@ -2490,7 +2424,7 @@ function renderAdminCmsManagerView() {
             <th>Title</th>
             <th>Category</th>
             ${activeCmsTab === "parts" ? "<th>Subpart &amp; Fitment</th><th>Stock</th>" : ""}
-            ${activeCmsTab === "services" ? "<th>Base Labor</th><th>Est. Turnaround</th>" : activeCmsTab !== "motors" && activeCmsTab !== "accomplishments" ? "<th>Price</th>" : ""}
+            ${activeCmsTab === "services" ? "<th>Base Labor</th><th>Est. Turnaround</th>" : activeCmsTab !== "motors" ? "<th>Price</th>" : ""}
             <th style="text-align:right;">Actions</th>
           </tr>
         </thead>
@@ -2509,7 +2443,7 @@ function renderAdminCmsManagerView() {
                 activeCmsTab === "services"
                   ? `<td><b>${peso(item.price)}</b></td>
                      <td><small style="color:var(--gold);">⏱️ ${esc(item.turnaround || "Same Day (~2–3 hours)")}</small></td>`
-                  : activeCmsTab !== "motors" && activeCmsTab !== "accomplishments"
+                  : activeCmsTab !== "motors"
                   ? `<td>${peso(item.price)}</td>`
                   : ""
               }
@@ -2731,15 +2665,13 @@ function openCmsModal(kind, item) {
   // Toggle field visibility depending on kind
   const isPart = kind === "parts";
   const isService = kind === "services";
-  const isAccomplish = kind === "accomplishments";
   const isMotor = kind === "motors";
 
   $("#itemSubpartGroup")?.classList.toggle("hidden", !isPart);
   $("#itemFitmentGroup")?.classList.toggle("hidden", !isPart);
   $("#itemStockGroup")?.classList.toggle("hidden", !isPart);
   $("#itemTurnaroundGroup")?.classList.toggle("hidden", !isService);
-  $("#itemPriceGroup")?.classList.toggle("hidden", isAccomplish || isMotor);
-  $("#baGroup")?.classList.toggle("hidden", !isAccomplish);
+  $("#itemPriceGroup")?.classList.toggle("hidden", isMotor);
 
   modal.showModal();
 }
