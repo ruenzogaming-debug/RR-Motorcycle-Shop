@@ -825,15 +825,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .badge-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  background-color: var(--surface2);
-  border: 1px solid var(--line);
-  padding: 0.35rem 0.9rem;
-  border-radius: var(--radius-full);
-  font-size: 0.82rem;
+  gap: 0.5rem;
+  background: none;
+  border: none;
+  padding: 0;
+  border-radius: 0;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.05em;
-  color: var(--gold);
+  letter-spacing: 0.06em;
+  color: var(--muted);
   text-transform: uppercase;
 }
 
@@ -985,13 +985,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 
 .showcase-tag {
-  background-color: var(--surface2);
-  border: 1px solid var(--line);
+  background: none;
+  border: none;
   color: var(--gold) !important;
-  font-size: 0.72rem !important;
+  font-size: 0.76rem !important;
   font-weight: 700;
-  padding: 0.25rem 0.65rem;
-  border-radius: var(--radius-sm);
+  padding: 0;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -1686,13 +1685,13 @@ textarea { resize: vertical; }
 }
 
 .quote-badge {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--gold);
-  background: rgba(255, 215, 0, 0.12);
-  border: 1px solid var(--gold);
-  padding: 0.2rem 0.6rem;
-  border-radius: var(--radius-full);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: none;
+  border: none;
+  padding: 0;
+  border-radius: 0;
 }
 
 .quote-table {
@@ -2711,7 +2710,7 @@ tr:hover td {
   background-repeat: no-repeat;
   background-position: center;
   background-size: contain;
-  opacity: 0.08;
+  opacity: 0.14;
   pointer-events: none;
   z-index: 0;
 }
@@ -2794,7 +2793,7 @@ tr:hover td {
     box-shadow: none !important;
   }
   .official-receipt-sheet::before {
-    opacity: 0.10 !important;
+    opacity: 0.16 !important;
   }
 }
 
@@ -3258,18 +3257,76 @@ tr:hover td {
   object-fit: contain;
 }
 
-/* ---------- 13. RESPONSIVE BREAKPOINTS ---------- */
+/* ---------- 13. RESPONSIVE BREAKPOINTS (CUSTOMER & ADMIN MOBILE ALIGNMENT) ---------- */
 @media (max-width: 960px) {
+  html, body {
+    overflow-x: hidden;
+    max-width: 100vw;
+    width: 100%;
+  }
+
   .main-wrapper {
     margin-left: 0;
+    overflow-x: hidden;
+    max-width: 100vw;
+    width: 100%;
   }
 
   .main-wrapper::before {
     background-size: 320px auto;
   }
 
+  .wrap {
+    padding: 2rem 1.1rem;
+    width: 100%;
+    max-width: 100%;
+  }
+
   .mobile-topbar {
     display: flex;
+    width: 100%;
+    padding: 0.65rem 3.85rem 0.65rem 1rem;
+  }
+
+  .theme-toggle-floating {
+    top: 0.58rem;
+    right: 0.85rem;
+    width: 38px;
+    height: 38px;
+  }
+
+  .top-search-bar {
+    padding: 0.65rem 1rem 0.45rem;
+    width: 100%;
+  }
+
+  .top-search-inner {
+    max-width: 100%;
+  }
+
+  .toast-notification {
+    right: 1rem;
+    left: 1rem;
+    max-width: calc(100vw - 2rem);
+  }
+
+  .btn {
+    white-space: normal;
+    text-align: center;
+    max-width: 100%;
+    line-height: 1.25;
+  }
+
+  .panel, .card, .hero-showcase-card, .map-frame, .map-frame iframe {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .modal-dialog {
+    width: calc(100vw - 1.5rem);
+    max-width: calc(100vw - 1.5rem);
+    margin: auto;
   }
 
   .sidebar {
@@ -3286,17 +3343,36 @@ tr:hover td {
     left: 0;
   }
 
+  .section-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .tabs, .service-filters {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tab-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
   .hero-in {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
     text-align: center;
-    padding: 3rem 1.25rem;
+    padding: 2.5rem 1.1rem;
   }
 
   .hero-content {
     display: flex;
     flex-direction: column;
     align-items: center;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .hero .lead {
@@ -3306,39 +3382,160 @@ tr:hover td {
 
   .hero-cta-row, .hero-stats {
     justify-content: center;
+    flex-wrap: wrap;
   }
 
   .two-col-layout {
-    grid-template-columns: 1fr;
-    gap: 2rem;
-  }
-
-  .analytics-charts-row {
-    grid-template-columns: 1fr;
-  }
-
-  .contact-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.75rem;
   }
 
-  .map-frame {
-    min-height: 360px;
+  .analytics-charts-row {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .form-grid { grid-template-columns: 1fr; }
-  .parts-toggle-row { grid-template-columns: 1fr; }
+  .contact-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .map-frame {
+    min-height: 320px;
+  }
+
+  .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .parts-toggle-row { grid-template-columns: minmax(0, 1fr); }
   .track-input-wrap { flex-direction: column; }
-  .wide-cards-grid { grid-template-columns: 1fr; }
-  .admin-body-layout { grid-template-columns: 1fr; }
-  .admin-sidebar { display: none; }
-  .analytics-grid { grid-template-columns: 1fr; }
-  .admin-main-panel { padding: 1.25rem 1rem; }
+  .wide-cards-grid { grid-template-columns: minmax(0, 1fr); }
+
+  /* Admin Portal Mobile Alignment & Horizontal Tab Strip */
+  .admin-cms-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+  }
+
+  .admin-cms-quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    width: 100%;
+  }
+
+  .admin-topbar {
+    padding: 0.75rem 1rem;
+    gap: 0.75rem;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-topbar-brand,
+  .admin-topbar-status,
+  .admin-topbar-actions {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .admin-body-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    overflow: hidden;
+  }
+
+  .admin-sidebar {
+    display: flex;
+    flex-direction: row;
+    padding: 0.55rem 0.75rem;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    flex-shrink: 0;
+  }
+
+  .admin-sidebar-nav {
+    flex-direction: row;
+    gap: 0.45rem;
+    padding: 0;
+    width: max-content;
+  }
+
+  .admin-nav-btn {
+    white-space: nowrap;
+    padding: 0.5rem 0.85rem;
+    border-radius: var(--radius-full);
+    font-size: 0.84rem;
+  }
+
+  .admin-nav-btn.active {
+    border-left: none;
+    border: 1px solid var(--gold);
+    padding-left: 0.85rem;
+  }
+
+  .admin-sidebar-quickstats {
+    display: none;
+  }
+
+  .analytics-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-main-panel {
+    padding: 1.15rem 1rem;
+    gap: 1.25rem;
+    overflow-x: hidden;
+    min-width: 0;
+  }
+
+  .admin-kpi-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+
+  .admin-section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .analytics-card, .admin-kpi-card, .proof-vault-card {
+    padding: 1.1rem;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .pay-proof-meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .cards-grid,
+  .parts-check-grid,
+  .proof-vault-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.1rem;
+  }
+
+  .dp-info-grid,
+  .receipt-meta-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 480px) {
-  .wrap { padding: 2.5rem 1rem; }
+  .wrap { padding: 1.75rem 0.95rem; }
+  .hero-in { padding: 2rem 0.95rem; }
+  .panel { padding: 1.1rem; }
+  .stat-divider { display: none; }
+  .hero-stats { gap: 1rem; }
+  .admin-kpi-row { grid-template-columns: minmax(0, 1fr); }
   .turnaround-time-val { font-size: 1.35rem; }
-  .turnaround-metrics-grid { grid-template-columns: 1fr; }
-  .track-details-list { grid-template-columns: 1fr; }
+  .turnaround-metrics-grid { grid-template-columns: minmax(0, 1fr); }
+  .track-details-list { grid-template-columns: minmax(0, 1fr); }
 }
