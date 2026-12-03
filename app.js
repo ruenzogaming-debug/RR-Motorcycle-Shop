@@ -307,8 +307,16 @@ async function loadAll() {
       if (coll === "services") cache[coll] = DEFAULT_SERVICES;
       if (coll === "parts") cache[coll] = DEFAULT_PARTS;
       if (coll === "motors") cache[coll] = DEFAULT_MOTORS;
-      localStorage.setItem(`rr_${coll}`, JSON.stringify(cache[coll]));
     }
+
+    // Strip any legacy Unsplash stock URLs from Firestore/localStorage cache
+    cache[coll] = (cache[coll] || []).map((item) => {
+      if (typeof item.image === "string" && item.image.includes("unsplash.com")) {
+        return { ...item, image: "" };
+      }
+      return item;
+    });
+    localStorage.setItem(`rr_${coll}`, JSON.stringify(cache[coll]));
   }
 
   // Load Bookings cache
@@ -636,6 +644,7 @@ const renderCard = (item, kind) => {
   const isService = kind === "services";
   const isMotor = kind === "motors";
   const isSoldOut = isPart && (item.stock === "Sold Out" || item.stock === "Out of Stock");
+  const cardImg = item.image && !String(item.image).includes("unsplash.com") ? item.image : "";
 
   return `
     <article class="card ${isSoldOut ? "sold-out" : ""}" data-item-id="${esc(item.id)}" data-kind="${esc(kind)}">
@@ -650,8 +659,8 @@ const renderCard = (item, kind) => {
       <div class="card-media">
         ${isSoldOut ? `<span class="sold-out-banner">${esc(item.stock)}</span>` : ""}
         ${
-          item.image
-            ? `<img src="${esc(item.image)}" alt="${esc(item.title)}" class="card-img" loading="lazy">`
+          cardImg
+            ? `<img src="${esc(cardImg)}" alt="${esc(item.title)}" class="card-img" loading="lazy">`
             : `<div class="card-placeholder">
                 <span class="placeholder-icon">🏍️</span>
                 <span>${isService ? "Workshop Service" : "Catalog Item"}</span>
@@ -1506,7 +1515,39 @@ if (trackForm) {
 /* [SEC 9] Admin Operations Dashboard — Stock Level Status & Service Demand */
 let activeAdminTab = "analytics";
 
-function showAdminScreen(initialTab = "analytics") {
+// Pull latest bookings & customer inquiries from Firestore when Admin logs in on any device
+async function syncAdminDataFromFirestore() {
+  if (!configured || !db) return;
+  const toMillis = (ts) => (ts?.toMillis ? ts.toMillis() : (Date.parse(ts) || 0));
+
+  try {
+    const bSnap = await withTimeout(getDocs(collection(db, "bookings")), 4000);
+    if (bSnap && !bSnap.empty) {
+      cache.bookings = bSnap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
+      localStorage.setItem("rr_bookings", JSON.stringify(cache.bookings));
+    }
+  } catch (err) {
+    console.warn("Admin bookings sync warning:", err.message);
+  }
+
+  try {
+    const mSnap = await withTimeout(getDocs(collection(db, "messages")), 4000);
+    if (mSnap) {
+      cache.messages = mSnap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
+      localStorage.setItem("rr_messages", JSON.stringify(cache.messages));
+    }
+  } catch (err) {
+    console.warn("Admin inquiries sync warning:", err.message);
+  }
+
+  renderAdminKpis();
+}
+
+async function showAdminScreen(initialTab = "analytics") {
   const adminScreen = $("#adminScreen");
   const mainWrapper = $("#mainWrapper");
   const sidebarEl = $("#sidebar");
@@ -1524,6 +1565,12 @@ function showAdminScreen(initialTab = "analytics") {
   document.body.style.overflow = "hidden";
   renderAdminKpis();
   openAdminTab(initialTab);
+
+  // Sync cross-device bookings & customer inquiries from Firestore in background
+  await syncAdminDataFromFirestore();
+  if (!$("#adminScreen")?.classList.contains("hidden")) {
+    openAdminTab(activeAdminTab);
+  }
 }
 
 function hideAdminScreen() {
@@ -1554,17 +1601,17 @@ function renderAdminKpis() {
 
   if (kpiRow) {
     kpiRow.innerHTML = `
-      <div class="admin-kpi-card" style="--kpi-accent: var(--danger);">
+      <div class="admin-kpi-card">
         <div class="admin-kpi-value">${pendingCount}</div>
         <div class="admin-kpi-label">Pending Bay Approvals</div>
         <div class="admin-kpi-sub">Awaiting Verification</div>
       </div>
-      <div class="admin-kpi-card" style="--kpi-accent: var(--gold);">
+      <div class="admin-kpi-card">
         <div class="admin-kpi-value">${bookings.length}</div>
         <div class="admin-kpi-label">Total Bookings</div>
         <div class="admin-kpi-sub">All Recorded Slots</div>
       </div>
-      <div class="admin-kpi-card" style="--kpi-accent: var(--info);">
+      <div class="admin-kpi-card">
         <div class="admin-kpi-value">${unreadCount}</div>
         <div class="admin-kpi-label">Unread Inquiries</div>
         <div class="admin-kpi-sub">Customer Messages</div>
@@ -1897,6 +1944,9 @@ if (configured && auth) {
         isAdmin = (userDoc && userDoc.exists() && userDoc.data()?.role === "admin") || user.email === "timmothygerona@gmail.com";
       } catch (_) {
         isAdmin = user.email === "timmothygerona@gmail.com";
+      }
+      if (isAdmin) {
+        await syncAdminDataFromFirestore();
       }
     }
     updateAdminState();
@@ -2527,9 +2577,8 @@ function renderAdminMessagesView() {
   `;
 
   $("#refreshMessagesBtn")?.addEventListener("click", async () => {
-    toast("Syncing messages…");
-    await loadAll();
-    renderAdminKpis();
+    toast("Syncing customer inquiries from database…");
+    await syncAdminDataFromFirestore();
     renderAdminMessagesView();
   });
 
