@@ -1,5 +1,5 @@
 // ==========================================================================
-// app.js — R.R. Motorcycle Shop & Parts (BSIT IT100 Capstone 2026)
+// app.js — R.R. Motorcycle Shop & Parts (BSIT IT100 2026)
 // Brookside Bldg., San Vicente Rd, Brgy. Lag-on, Daet, Camarines Norte
 //  [SEC 1]  DOM Helpers, Timeout Wrapper & Image Storage Helper
 //  [SEC 2]  Light/Dark Theme & Responsive Sidebar Drawer Navigation
