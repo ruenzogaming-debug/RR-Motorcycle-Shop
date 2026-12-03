@@ -2906,22 +2906,12 @@ tr:hover td {
   box-shadow: var(--card-shadow);
 }
 
-.admin-kpi-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 3px;
-  background: var(--kpi-accent, var(--red));
-}
-
 .admin-kpi-value {
   font-family: var(--font-h);
   font-size: 2.2rem;
   font-weight: 800;
   line-height: 1.1;
-  color: var(--kpi-accent, var(--text-pure));
+  color: var(--text-pure);
 }
 
 .admin-kpi-label {
