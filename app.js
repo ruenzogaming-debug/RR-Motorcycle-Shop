@@ -1,16 +1,16 @@
 // ==========================================================================
-// app.js — R.R. Motorcycle Shop & Parts (BSIT IT100 Project 2026)
-// Daet, Camarines Norte Branch Management & Storefront Platform
-//  1. Helpers, Debouncers & State Recovery
-//  2. Theme & Left Sidebar Navigation
-//  3. Data Layer & Pre-Seeded Catalog (Services with Turnaround & Parts)
-//  4. Practical Shop Pricing Engine (Customer Parts vs Shop Parts)
-//  5. In-Website Visual CMS Manager (Firestore Real-time Sync)
-//  6. Search Engine
-//  7. Bay Reservation Workflow, Validation & ₱50.00 GCash Downpayment
-//  8. J&T-Style Turnaround & Milestone Repair Tracker
-//  9. Shop Business & Operations Analytics Dashboard
-// 10. Authentication & Admin Workflow (Proof Photo Upload & Status Actions)
+// app.js — R.R. Motorcycle Shop & Parts (BSIT IT100 Capstone 2026)
+// Brookside Bldg., San Vicente Rd, Brgy. Lag-on, Daet, Camarines Norte
+//  [SEC 1]  DOM Helpers, Timeout Wrapper & Image Storage Helper
+//  [SEC 2]  Light/Dark Theme & Responsive Sidebar Drawer Navigation
+//  [SEC 3]  Data Layer (Services, Parts, Builds) + Firestore/LocalStorage Sync
+//  [SEC 4]  Practical Shop Pricing Engine (Customer-Supplied vs Shop Parts)
+//  [SEC 5]  GCash Deep-Link Launcher & QR Fallback Handler
+//  [SEC 6]  Dynamic Card Rendering & Live Debounced Catalog Search
+//  [SEC 7]  Bay Reservation, Date/Time Schedule Validation & Contact Form
+//  [SEC 8]  5-Stage Service Status Tracker & Turnaround Display
+//  [SEC 9]  Admin Analytics Dashboard (KPIs, Stock Status & Top Services)
+//  [SEC 10] Admin Auth, Bookings Approval, Official Receipt & Visual CMS
 // ==========================================================================
 
 import { auth, db, storage, configured, emailjsConfig } from "./firebase-config.js";
@@ -25,14 +25,12 @@ import {
   getDocs, 
   getDoc, 
   doc, 
-  addDoc, 
   setDoc, 
   updateDoc, 
   deleteDoc, 
   query, 
   where, 
   orderBy, 
-  onSnapshot, 
   serverTimestamp 
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { 
@@ -254,13 +252,14 @@ const DEFAULT_SERVICES = [
   { id: "s12", title: "Mini Driving Light (MDL) Installation", category: "Maintenance & Upgrades", description: "Clean OEM-style wiring with dual waterproof relays, illuminated toggle switch, and high/low beam integration.", price: 850, turnaround: "Same Day (~2–3 hours)" }
 ];
 
+/* [SEC 3] Pre-seeded Parts Catalog — real photos are uploaded via Admin CMS */
 const DEFAULT_PARTS = [
-  { id: "p1", title: "R.R. Stage 1 Remap Module", category: "ECU & Electrical", subpart: "Remap Module", fitment: "Mio i125 / Aerox 155 / Click", description: "Plug-and-play reflashed ECU unit tuned specifically for Philippine fuels and everyday commuting.", price: 3500, stock: "In Stock", image: "https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=800&q=80" },
-  { id: "p2", title: "Koso High Performance Drive Belt", category: "CVT & Transmission", subpart: "Drive Belt", fitment: "Aerox 155 / NMAX V1 & V2", description: "Aramid-reinforced fiber drive belt with high thermal resistance for prolonged high-RPM highway cruising.", price: 1250, stock: "In Stock", image: "https://images.unsplash.com/photo-1486006920555-c77dce18193b?auto=format&fit=crop&w=800&q=80" },
-  { id: "p3", title: "Competition CVT Roller Weights 9g", category: "CVT & Transmission", subpart: "Flyball Rollers", fitment: "Mio Sporty / Click 125i / Beat", description: "Self-lubricating Teflon composite rollers. Lightweight for rapid 0-60 kph acceleration.", price: 450, stock: "Low Stock", image: "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=800&q=80" },
-  { id: "p4", title: "Dual Mini Driving Light 60W Set", category: "Accessories & Lighting", subpart: "MDL Auxiliary Light", fitment: "Universal Fit (All Models)", description: "Yellow low beam / White high beam auxiliary lights with aviation aluminum cooling casing.", price: 950, stock: "In Stock", image: "https://images.unsplash.com/photo-1588702547919-26089e690ecc?auto=format&fit=crop&w=800&q=80" },
-  { id: "p5", title: "UMA Racing Standalone M5 ECU", category: "ECU & Electrical", subpart: "Racing ECU", fitment: "Sniper 150 / Raider 150 Fi", description: "Bluetooth-tuneable racing ECU with live smartphone sensor telemetry and launch control.", price: 9800, stock: "Pre-Order", image: "https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=800&q=80" },
-  { id: "p6", title: "Spec V 160cc High Flow Injector", category: "Engine & Performance", subpart: "Fuel Injector Nozzle", fitment: "Aerox 155 / Click 150i", description: "Precision 10-hole spray pattern injector nozzle for big bore or high-compression head builds.", price: 1650, stock: "In Stock", image: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80" }
+  { id: "p1", title: "R.R. Stage 1 Remap Module", category: "ECU & Electrical", subpart: "Remap Module", fitment: "Mio i125 / Aerox 155 / Click", description: "Plug-and-play reflashed ECU unit tuned specifically for Philippine fuels and everyday commuting.", price: 3500, stock: "In Stock", image: "" },
+  { id: "p2", title: "Koso High Performance Drive Belt", category: "CVT & Transmission", subpart: "Drive Belt", fitment: "Aerox 155 / NMAX V1 & V2", description: "Aramid-reinforced fiber drive belt with high thermal resistance for prolonged high-RPM highway cruising.", price: 1250, stock: "In Stock", image: "" },
+  { id: "p3", title: "Competition CVT Roller Weights 9g", category: "CVT & Transmission", subpart: "Flyball Rollers", fitment: "Mio Sporty / Click 125i / Beat", description: "Self-lubricating Teflon composite rollers. Lightweight for rapid 0-60 kph acceleration.", price: 450, stock: "Low Stock", image: "" },
+  { id: "p4", title: "Dual Mini Driving Light 60W Set", category: "Accessories & Lighting", subpart: "MDL Auxiliary Light", fitment: "Universal Fit (All Models)", description: "Yellow low beam / White high beam auxiliary lights with aviation aluminum cooling casing.", price: 950, stock: "In Stock", image: "" },
+  { id: "p5", title: "UMA Racing Standalone M5 ECU", category: "ECU & Electrical", subpart: "Racing ECU", fitment: "Sniper 150 / Raider 150 Fi", description: "Bluetooth-tuneable racing ECU with live smartphone sensor telemetry and launch control.", price: 9800, stock: "Pre-Order", image: "" },
+  { id: "p6", title: "Spec V 160cc High Flow Injector", category: "Engine & Performance", subpart: "Fuel Injector Nozzle", fitment: "Aerox 155 / Click 150i", description: "Precision 10-hole spray pattern injector nozzle for big bore or high-compression head builds.", price: 1650, stock: "In Stock", image: "" }
 ];
 
 const DEFAULT_MOTORS = [
@@ -352,8 +351,9 @@ async function loadAll() {
           downpaymentRef: "102938475612",
           status: "In-Service",
           date: new Date().toISOString().split("T")[0],
+          time: "09:30 AM",
           notes: "Ultrasonic cavitation throttle body cleaning on Bay #1. NGK Laser Iridium plug installed.",
-          proofPhoto: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80"
+          proofPhoto: ""
         }
       ];
     }
@@ -556,34 +556,64 @@ function syncDownpaymentMethods() {
 if (payGCashRadio) payGCashRadio.onchange = syncDownpaymentMethods;
 if (payCashRadio) payCashRadio.onchange = syncDownpaymentMethods;
 
-// One-click ₱50.00 GCash payment button (Smart Mobile App Deep-Link + Desktop QR Fallback)
+/* [SEC 5] GCash Deep-Link Launcher & Deterministic QR Fallback
+ * Copies shop GCash number, launches GCash on mobile (Android intent / iOS scheme),
+ * and cancels the QR modal fallback immediately once GCash/OS takes focus. */
 const quickPayGcashBtn = $("#quickPayGcashBtn");
 if (quickPayGcashBtn) {
   quickPayGcashBtn.onclick = () => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText("09182886282").catch(() => {});
-    }
+    try {
+      navigator.clipboard?.writeText("09182886282").catch(() => {});
+    } catch (_) {}
 
     const ua = navigator.userAgent || "";
     const isAndroid = /Android/i.test(ua);
     const isIOS = /iPhone|iPad|iPod/i.test(ua);
 
-    if (isAndroid || isIOS) {
-      toast("GCash 0918 288 6282 copied! Launching GCash app for MPIN login...");
-      window.location.href = isAndroid
-        ? "intent://#Intent;scheme=gcash;package=com.globe.gcash.android;end"
-        : "gcash://";
-      setTimeout(() => {
-        if (!document.hidden) {
-          $("#qrModal")?.showModal();
-        }
-      }, 1600);
-    } else {
+    if (!isAndroid && !isIOS) {
       toast("GCash 0918 288 6282 copied! Scan the QR code with your GCash app to pay ₱50.00.");
       $("#qrModal")?.showModal();
+      return;
     }
+
+    toast("GCash 0918 288 6282 copied! Opening GCash app...");
+    let appOpened = false;
+
+    const cleanup = () => {
+      appOpened = true;
+      clearTimeout(fallbackTimer);
+      document.removeEventListener("visibilitychange", onLeave);
+      window.removeEventListener("pagehide", cleanup);
+      window.removeEventListener("blur", cleanup);
+    };
+    const onLeave = () => { if (document.hidden) cleanup(); };
+
+    document.addEventListener("visibilitychange", onLeave);
+    window.addEventListener("pagehide", cleanup);
+    window.addEventListener("blur", cleanup);
+
+    // Trigger QR modal only if browser stays foregrounded after 2.5s (app not installed or blocked)
+    const fallbackTimer = setTimeout(() => {
+      document.removeEventListener("visibilitychange", onLeave);
+      window.removeEventListener("pagehide", cleanup);
+      window.removeEventListener("blur", cleanup);
+      if (!appOpened && !document.hidden) {
+        toast("Could not auto-open GCash. Showing QR Code & number (0918 288 6282) instead.");
+        $("#qrModal")?.showModal();
+      }
+    }, 2500);
+
+    window.location.href = isAndroid
+      ? "intent://#Intent;scheme=gcash;package=com.globe.gcash.android;end"
+      : "gcash://";
   };
 }
+
+$("#showQrFallbackBtn")?.addEventListener("click", () => {
+  try { navigator.clipboard?.writeText("09182886282").catch(() => {}); } catch (_) {}
+  toast("GCash 0918 288 6282 copied! Scan QR code to pay ₱50.00.");
+  $("#qrModal")?.showModal();
+});
 
 /* ==========================================================================
    6. DYNAMIC UI RENDERING & IN-WEBSITE VISUAL CMS (NO CODE MODIFICATION NEEDED)
@@ -865,10 +895,61 @@ function generateBookingId() {
   return `RR-${randomCode}`;
 }
 
+/* [SEC 7] Bay Reservation Validation (PH Mobile, @gmail.com, Mon-Sat Schedule & Time Slot) */
 const bookDateInput = $("#bookDate");
 if (bookDateInput) {
+  bookDateInput.setAttribute("min", new Date().toISOString().split("T")[0]);
+  bookDateInput.addEventListener("change", () => {
+    if (!bookDateInput.value) return;
+    const pickedDay = new Date(bookDateInput.value + "T00:00:00").getDay();
+    if (pickedDay === 0) {
+      toast("Shop is closed on Sundays. Please pick Monday to Saturday (8:00 AM – 7:00 PM).");
+      bookDateInput.value = "";
+    }
+  });
+}
+
+function validateBookingFields(formData, pricing) {
+  const customerName = (formData.customer || "").trim();
+  const rawPhone = (formData.phone || "").trim();
+  const cleanPhone = rawPhone.replace(/[\s\-()]/g, "");
+  const emailVal = (formData.email || "").trim();
+  const bikeModel = (formData.bike || "").trim();
+  const cleanPlate = (formData.plate || "").trim().toUpperCase();
+  const dateVal = (formData.date || "").trim();
+  const timeVal = (formData.time || "").trim();
+
+  if (customerName.length < 2) { $("#bookCustomer")?.focus(); throw new Error("Please enter your full name."); }
+  if (!/^09\d{9}$/.test(cleanPhone)) { $("#bookPhone")?.focus(); throw new Error("Please enter a valid 11-digit PH mobile number starting with 09."); }
+  if (!/^[^\s@]+@gmail\.com$/i.test(emailVal)) { $("#bookEmail")?.focus(); throw new Error("Please enter a valid @gmail.com email address."); }
+  if (!bikeModel) { $("#bookBike")?.focus(); throw new Error("Please enter your motorcycle model."); }
+  if (!cleanPlate) { $("#bookPlate")?.focus(); throw new Error("Please enter your Plate Number or MV File No."); }
+
   const todayStr = new Date().toISOString().split("T")[0];
-  bookDateInput.setAttribute("min", todayStr);
+  if (!dateVal || dateVal < todayStr) { $("#bookDate")?.focus(); throw new Error("Please select today or a future appointment date."); }
+  if (new Date(dateVal + "T00:00:00").getDay() === 0) { $("#bookDate")?.focus(); throw new Error("Workshop is closed on Sundays. Please select Monday to Saturday."); }
+  if (!timeVal) { $("#bookTime")?.focus(); throw new Error("Please select your preferred drop-off time slot (8:00 AM – 5:30 PM)."); }
+
+  if (pricing.isOwnParts && !(formData.customerPartsList || "").trim()) {
+    $("#customerPartsList")?.focus();
+    throw new Error("Please list the parts you are bringing for installation.");
+  }
+  if (!$("#policyCheck")?.checked) throw new Error("Please accept the shop policies and 7-day warranty terms.");
+
+  const payMethod = document.querySelector('input[name="downpaymentMethod"]:checked')?.value || "GCash";
+  let paymentRef = "CASH-ON-SITE";
+  const proofFile = $("#proofFile")?.files[0] || null;
+
+  if (payMethod === "GCash") {
+    paymentRef = ($("#gcashRef")?.value || "").replace(/\s+/g, "");
+    if (!/^\d{9,13}$/.test(paymentRef)) { $("#gcashRef")?.focus(); throw new Error("Please enter a valid 9 to 13-digit GCash Reference Number."); }
+    if (!proofFile) { $("#proofFile")?.focus(); throw new Error("Please upload a screenshot of your ₱50.00 GCash payment receipt."); }
+  } else if (!$("#cashWarningConfirm")?.checked) {
+    $("#cashWarningConfirm")?.focus();
+    throw new Error("Please check the Cash on Site arrival acknowledgment box.");
+  }
+
+  return { customerName, rawPhone, emailVal, bikeModel, cleanPlate, dateVal, timeVal, payMethod, paymentRef, proofFile };
 }
 
 const bookForm = $("#bookForm");
@@ -878,103 +959,25 @@ if (bookForm) {
     const out = $("#bookMsg");
     const submitBtn = $("#bookSubmitBtn");
 
-    let customerName, rawPhone, cleanPhone, emailVal, bikeModel, cleanPlate, dateVal;
+    let validated;
+    const formData = Object.fromEntries(new FormData(bookForm));
+    const pricing = calculateBookingPrice();
     try {
-      const formData = Object.fromEntries(new FormData(bookForm));
-      customerName = (formData.customer || "").trim();
-      rawPhone = (formData.phone || "").trim();
-      cleanPhone = rawPhone.replace(/[\s\-()]/g, "");
-      emailVal = (formData.email || "").trim();
-      bikeModel = (formData.bike || "").trim();
-      cleanPlate = (formData.plate || "").trim().toUpperCase();
-      dateVal = (formData.date || "").trim();
-
-      if (customerName.length < 2) {
-        $("#bookCustomer")?.focus();
-        throw new Error("Please enter your full name.");
-      }
-
-      if (!/^09\d{9}$/.test(cleanPhone)) {
-        $("#bookPhone")?.focus();
-        throw new Error("Please enter a valid 11-digit Philippine mobile number starting with 09 (e.g. 0918 288 6282).");
-      }
-
-      if (!/^[^\s@]+@gmail\.com$/i.test(emailVal)) {
-        $("#bookEmail")?.focus();
-        throw new Error("Please enter a valid @gmail.com email address (e.g. name@gmail.com).");
-      }
-
-      if (!bikeModel) {
-        $("#bookBike")?.focus();
-        throw new Error("Please enter your motorcycle model.");
-      }
-
-      if (!cleanPlate) {
-        $("#bookPlate")?.focus();
-        throw new Error("Please enter your motorcycle Plate Number or MV File No.");
-      }
-
-      const todayStr = new Date().toISOString().split("T")[0];
-      if (!dateVal || dateVal < todayStr) {
-        $("#bookDate")?.focus();
-        throw new Error("Please select today or a future appointment date.");
-      }
+      validated = validateBookingFields(formData, pricing);
     } catch (valErr) {
       msg(out, valErr.message, false);
       return;
     }
 
-    const formData = Object.fromEntries(new FormData(bookForm));
-
-    const pricing = calculateBookingPrice();
-    if (pricing.isOwnParts && !(formData.customerPartsList || "").trim()) {
-      msg(out, "Please list the parts you are bringing for installation.", false);
-      $("#customerPartsList")?.focus();
-      return;
-    }
-
-    const policyCheck = $("#policyCheck");
-    if (policyCheck && !policyCheck.checked) {
-      msg(out, "Please accept the shop policies and 7-day warranty terms to proceed.", false);
-      return;
-    }
-
-    // Downpayment Method & Proof Validation
-    const payMethod = document.querySelector('input[name="downpaymentMethod"]:checked')?.value || "GCash";
-    let paymentRef = "";
-    let proofPhotoUrl = "";
-    const proofFile = $("#proofFile")?.files[0];
-
-    if (payMethod === "GCash") {
-      paymentRef = ($("#gcashRef")?.value || "").replace(/\s+/g, "");
-      if (!/^\d{9,13}$/.test(paymentRef)) {
-        msg(out, "Please enter a valid 9 to 13-digit GCash Reference Number.", false);
-        $("#gcashRef")?.focus();
-        return;
-      }
-      if (!proofFile) {
-        msg(out, "Please upload a screenshot or photo of your ₱50.00 GCash payment receipt.", false);
-        $("#proofFile")?.focus();
-        return;
-      }
-    } else if (payMethod === "Cash on Site") {
-      const cashConfirm = $("#cashWarningConfirm");
-      if (!cashConfirm || !cashConfirm.checked) {
-        msg(out, "Please check the acknowledgment box to confirm you will arrive on time.", false);
-        cashConfirm?.focus();
-        return;
-      }
-      paymentRef = "CASH-ON-SITE";
-    }
-
+    const { customerName, rawPhone, emailVal, bikeModel, cleanPlate, dateVal, timeVal, payMethod, paymentRef, proofFile } = validated;
     const bookingId = generateBookingId();
-
+    let proofPhotoUrl = "";
     if (proofFile) {
       proofPhotoUrl = await uploadProofImage(proofFile, "payment_proofs", bookingId);
     }
 
     const bookingPayload = {
-      bookingId: bookingId,
+      bookingId,
       customer: customerName,
       phone: rawPhone,
       email: emailVal,
@@ -983,6 +986,7 @@ if (bookForm) {
       service: formData.service,
       turnaround: pricing.turnaround,
       date: dateVal,
+      time: timeVal,
       ownParts: pricing.isOwnParts ? "yes" : "no",
       customerPartsList: pricing.isOwnParts ? (formData.customerPartsList || "").trim() : "",
       baseLabor: pricing.baseLabor,
@@ -1051,7 +1055,7 @@ if (bookForm) {
             bike: bookingPayload.bike,
             plate: bookingPayload.plate,
             service: bookingPayload.service,
-            date: bookingPayload.date,
+            date: `${bookingPayload.date} (${bookingPayload.time})`,
             payment: `${payMethod} (Ref: ${paymentRef})`,
             notes: `Total: ₱${bookingPayload.grossTotal.toFixed(2)} | Downpayment: ₱${bookingPayload.downpayment.toFixed(2)} | Balance Due: ₱${bookingPayload.remainingBalance.toFixed(2)}`
           }).catch(console.error);
@@ -1246,6 +1250,7 @@ if (trackForm) {
           service: "Stock ECU Remapping",
           turnaround: "1 Day (~24 hours)",
           date: new Date().toISOString().split("T")[0],
+          time: "09:30 AM",
           ownParts: "no",
           baseLabor: 3500,
           partsCost: 1250,
@@ -1258,7 +1263,7 @@ if (trackForm) {
           downpaymentRef: "102938475612",
           status: "In-Service",
           notes: "ECU reflashed with optimized Philippine fuel ignition curve; Dyno benchmark in progress on Bay #1.",
-          proofPhoto: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80"
+          proofPhoto: ""
         };
       }
 
@@ -1424,6 +1429,10 @@ if (trackForm) {
               <span>${esc(bookingData.service || "General Service")}</span>
             </div>
             <div class="track-detail-item">
+              <span>Scheduled Slot:</span>
+              <span>${esc(bookingData.date || "N/A")}${bookingData.time ? ` &bull; ${esc(bookingData.time)}` : ""}</span>
+            </div>
+            <div class="track-detail-item">
               <span>Parts Strategy:</span>
               <span>${bookingData.ownParts === "yes" ? "Client-Supplied (₱50 Flat Fitment)" : "Shop-Supplied Genuine Parts"}</span>
             </div>
@@ -1494,11 +1503,8 @@ if (trackForm) {
   };
 }
 
-/* ==========================================================================
-   9. SHOP BUSINESS & OPERATIONS ANALYTICS DASHBOARD
-   ========================================================================== */
+/* [SEC 9] Admin Operations Dashboard — Stock Level Status & Service Demand */
 let activeAdminTab = "analytics";
-let analyticsTimeframe = "monthly";
 
 function showAdminScreen(initialTab = "analytics") {
   const adminScreen = $("#adminScreen");
@@ -1631,30 +1637,8 @@ function renderAnalyticsPanel() {
   if (!body) return;
 
   const bookings = cache.bookings || [];
-  const completedJobs = bookings.filter((b) => b.status === "Completed");
 
-  // Revenue Breakdown
-  const laborRevenue = completedJobs.reduce((s, b) => s + (Number(b.baseLabor) || 0), 0);
-  const partsRevenue = completedJobs.reduce((s, b) => s + (Number(b.partsCost) || 0), 0);
-  const fitmentRevenue = completedJobs.reduce((s, b) => s + (Number(b.fitmentFee !== undefined ? b.fitmentFee : (b.markup || 0)) || 0), 0);
-  const grossCompleted = laborRevenue + partsRevenue + fitmentRevenue;
-  const maxRevCategory = Math.max(laborRevenue, partsRevenue, fitmentRevenue, 1);
-
-  // Booking Status Distribution
-  const statusCounts = {
-    "Pending": 0,
-    "Approved": 0,
-    "In-Service": 0,
-    "Ready for Pick-Up": 0,
-    "Completed": 0
-  };
-  bookings.forEach((b) => {
-    const st = b.status || "Pending";
-    if (statusCounts[st] !== undefined) statusCounts[st]++;
-  });
-  const maxStatusCount = Math.max(...Object.values(statusCounts), 1);
-
-  // Inventory Health Metrics
+  // Inventory Stock Level Status Counts
   const stockCounts = {
     "In Stock": 0,
     "Low Stock": 0,
@@ -1668,25 +1652,17 @@ function renderAnalyticsPanel() {
     if (stockCounts[st] !== undefined) stockCounts[st]++;
   });
 
-  // Most Requested Services Leaderboard
+  // Most Requested Services Leaderboard (real booking counts only, scaled against min 10-slot baseline)
   const serviceCounts = {};
+  (cache.services || []).forEach((s) => {
+    serviceCounts[s.title] = 0;
+  });
   bookings.forEach((b) => {
     const sName = b.service || "Ultrasonic Throttle Body Cleaning";
     serviceCounts[sName] = (serviceCounts[sName] || 0) + 1;
   });
-  (cache.services || []).forEach((s) => {
-    if (!serviceCounts[s.title]) serviceCounts[s.title] = 1;
-  });
   const sortedServices = Object.entries(serviceCounts).sort((a, b) => b[1] - a[1]);
-  const maxSvcCount = sortedServices[0] ? sortedServices[0][1] : 1;
-
-  const statusClassMap = {
-    "Pending": "pending",
-    "Approved": "approved",
-    "In-Service": "in-service",
-    "Ready for Pick-Up": "ready",
-    "Completed": "completed"
-  };
+  const barScaleMax = Math.max(10, sortedServices[0]?.[1] || 0);
 
   const badgeClassMap = {
     "In Stock": "b-in",
@@ -1700,7 +1676,7 @@ function renderAnalyticsPanel() {
     <div class="admin-section-header">
       <div>
         <span class="admin-section-title">Business Analytics &amp; Operations Dashboard</span>
-        <p class="sub" style="margin: 0.25rem 0 0; font-size: 0.88rem;">Live financial breakdown, bay cycle metrics, and parts inventory health.</p>
+        <p class="sub" style="margin: 0.25rem 0 0; font-size: 0.88rem;">Live inventory stock status and workshop service demand.</p>
       </div>
       <div style="display:flex; gap:0.5rem; align-items:center;">
         <span class="badge b-in">Daet Shop Active</span>
@@ -1728,7 +1704,7 @@ function renderAnalyticsPanel() {
               return `
                 <tr>
                   <td><span class="badge ${badgeClassMap[statusLabel] || ''}">${esc(statusLabel)}</span></td>
-                  <td style="font-family: var(--font-mono); font-weight: 700; color: #ffffff;">${count} items</td>
+                  <td style="font-family: var(--font-mono); font-weight: 700; color: var(--text-pure);">${count} items</td>
                   <td style="color: var(--muted);">${sharePct}%</td>
                 </tr>
               `;
@@ -1737,20 +1713,20 @@ function renderAnalyticsPanel() {
         </table>
       </div>
 
-      <!-- 4. Most Requested Services Leaderboard -->
-      <div class="analytics-card">
+      <!-- Most Requested Services Leaderboard -->
+      <div class="analytics-card" style="grid-column: 1 / -1;">
         <div class="analytics-card-title">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
           Most Requested Workshop Services
         </div>
         <div>
           ${sortedServices.slice(0, 5).map(([svcName, count]) => {
-            const pct = Math.round((count / maxSvcCount) * 100);
+            const pct = count > 0 ? Math.min(100, Math.round((count / barScaleMax) * 100)) : 0;
             return `
               <div class="service-meter-item">
                 <div class="service-meter-info">
-                  <span style="font-weight: 600; color: #ffffff; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${esc(svcName)}</span>
-                  <span style="color: var(--gold); font-family: var(--font-mono);">${count} Bookings</span>
+                  <span style="font-weight: 600; color: var(--text-pure); max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${esc(svcName)}</span>
+                  <span style="color: var(--gold); font-family: var(--font-mono);">${count} ${count === 1 ? "Booking" : "Bookings"}</span>
                 </div>
                 <div class="meter-track">
                   <div class="meter-fill" style="width: ${pct}%;"></div>
@@ -2004,7 +1980,7 @@ function renderAdminBookingsView() {
                 </td>
                 <td>
                   <b>${esc(b.service)}</b><br>
-                  <small style="color:var(--gold);">⏱️ ${esc(b.turnaround || "Same Day (~2–3 hours)")}</small><br>
+                  <small style="color:var(--gold);">📅 ${esc(b.date || "Today")}${b.time ? ` • ${esc(b.time)}` : ""} &bull; ⏱️ ${esc(b.turnaround || "Same Day (~2–3 hours)")}</small><br>
                   <small style="color:var(--muted);">${b.ownParts === "yes" ? "Client brings parts (₱50 fee)" : "Shop genuine parts"}</small>
                 </td>
                 <td>
@@ -2135,7 +2111,7 @@ function openOfficialReceiptModal(b) {
   const orDate = b.date ? new Intl.DateTimeFormat("en-PH", { dateStyle: "medium" }).format(new Date(b.date)) : new Date().toLocaleDateString("en-PH");
 
   $("#recOrNum").textContent = orNum;
-  $("#recDate").textContent = orDate;
+  $("#recDate").textContent = b.time ? `${orDate} • ${b.time}` : orDate;
   $("#recCustomerName").textContent = b.customer || "Customer";
   $("#recCustomerContact").textContent = `${b.phone || ""} • ${b.email || ""}`;
   $("#recBikeModel").textContent = b.bike || "Motorcycle";
@@ -2630,7 +2606,7 @@ function renderAdminMessagesView() {
   });
 }
 
-// Dynamic CMS Modal Opener (For Products, Parts, Services, Accomplishments)
+// [SEC 10] Visual CMS Modal Opener (Services, Parts & Showcase Builds)
 let currentlyEditingItem = null;
 let currentCmsKind = "services";
 
